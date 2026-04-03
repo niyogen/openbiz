@@ -1,0 +1,13 @@
+﻿
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › e2e\deploy.spec.ts:3:5 › End-to-End Build UI - Provision Agent Workflow
+[1A[2K[chromium] › e2e\deploy.spec.ts:3:5 › End-to-End Build UI - Provision Agent Workflow
+[Playwright Spec] External Mock Interceptor Online. Booting Local DOM UI...
+
+[1A[2K  1 passed (11.0s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

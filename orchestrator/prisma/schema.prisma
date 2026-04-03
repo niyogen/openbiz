@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model PlatformUser {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  oauthId    String?  @unique
+  
+  recStatus  Int      @default(1) // 1: Active, 0: Inactive, -1: Deleted
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  tenants    TenantBusiness[]
+}
+
+model TenantBusiness {
+  id                 String   @id @default(uuid())
+  builderId          String
+  businessName       String
+  domainSlug         String   @unique
+  llmApiKey          String?
+  totalTokensUsed    Int      @default(0) // Mirrored from LiteLLM proxy for frontend dashboarding
+
+  recStatus          Int      @default(1) 
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  builder            PlatformUser @relation(fields: [builderId], references: [id])
+  
+  agents             AgentProfile[]
+  documents          KnowledgeDocument[]
+  plugins            PluginConfig[]
+  sessions           EndUserSession[]
+  
+  @@index([builderId])
+}
+
+model AgentProfile {
+  id           String   @id @default(uuid())
+  tenantId     String
+  name         String
+  systemPrompt String   @db.Text
+  openclawId   String?  @unique
+  
+  recStatus    Int      @default(1) 
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  tenant       TenantBusiness @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@index([tenantId])
+}
+
+model KnowledgeDocument {
+  id            String   @id @default(uuid())
+  tenantId      String
+  filename      String
+  s3Uri         String
+  vectorIndexId String?
+  
+  recStatus     Int      @default(1) 
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  tenant        TenantBusiness @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@index([tenantId])
+}
+
+model PluginConfig {
+  id           String   @id @default(uuid())
+  tenantId     String
+  pluginName   String
+  configValues Json
+  
+  recStatus    Int      @default(1) 
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  tenant       TenantBusiness @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@unique([tenantId, pluginName]) 
+  @@index([tenantId])
+}
+
+model EndUserSession {
+  id                String   @id @default(uuid())
+  tenantId          String
+  sessionToken      String   @unique
+  status            String   @default("active")
+  lastTerminalLog   String?  @db.Text
+  
+  // Analytics
+  endUserIdentifier String?
+  sentimentScore    Float?
+  
+  recStatus         Int      @default(1) 
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  tenant            TenantBusiness @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@index([tenantId])
+}
